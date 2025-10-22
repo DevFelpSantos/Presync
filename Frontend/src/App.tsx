@@ -1,7 +1,9 @@
-
+import { Login } from "./pages/Login"
 
 function App() {
-  return <div>Presync App</div>
+  return <>
+    <Login />
+  </>
 }
 
 

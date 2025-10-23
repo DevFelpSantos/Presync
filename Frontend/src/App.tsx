@@ -1,10 +1,13 @@
-import { Login } from "./pages/Login"
 
-function App() {
-  return <>
-    <Login />
-  </>
+import { MainRouter } from "./router/MainRouter"
+
+export function App() {
+  return (
+    <>
+      <MainRouter />
+    </>
+  )
 }
 
 
-export default App
+

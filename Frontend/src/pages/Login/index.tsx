@@ -11,7 +11,7 @@ export function Login() {
                 <img src={Logo} alt="Logo" />
             </div>
             <div>
-                <h1 className="h1D">Entre na sua conta</h1>
+                <h1 className="h1D">Entre na sua conta agora</h1>
                 <form action="">
                     <input type="text" placeholder="Email" />
                     <input type="password" placeholder="Password" />

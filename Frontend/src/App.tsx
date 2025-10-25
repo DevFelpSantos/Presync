@@ -1,8 +1,13 @@
 
+import { MainRouter } from "./router/MainRouter"
 
-function App() {
-  return <div>Presync App</div>
+export function App() {
+  return (
+    <>
+      <MainRouter />
+    </>
+  )
 }
 
 
-export default App
+

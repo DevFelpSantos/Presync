@@ -1,13 +1,14 @@
 // src/pages/student/index.tsx
 import { Outlet, Route, Routes } from "react-router-dom";
 import { PortalTeste } from "./PortalTeste";
+import Sidebar from "../../components/SIdebar";
 
 // Crie um layout para a área do estudante, com o Outlet dentro
 function StudentLayout() {
     return (
-        <div>
-            {/* Aqui você pode adicionar um header, sidebar, etc., que será comum a todas as páginas do estudante */}
-            <Outlet /> {/* Onde as rotas filhas serão renderizadas */}
+        <div className="grid grid-cols-[auto_1fr] h-screen">
+            <Sidebar />
+            <Outlet /> 
         </div>
     );
 }

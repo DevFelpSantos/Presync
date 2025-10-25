@@ -10,14 +10,14 @@ export function Input({ type = 'text', label }: InputProps) {
     const isActive = value.length > 0;
 
     return (
-        <div className="relative w-48">
+        <div className="relative w-80 md:w-80">
             <input
                 type={type}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 required
                 className={`
-          w-full 
+          w-full
           p-2 
           rounded
           outline-none 

@@ -1,8 +1,8 @@
 import { useState, type JSX } from "react";
-import { Home, Settings, LogOut, PanelRight } from "lucide-react";
+import { TicketCheck, Settings, LogOut, PanelRight } from "lucide-react";
 import Logo from "../assets/LogoUnion.svg";
 
-export default function Sidebar() {
+export function Sidebar() {
     const [open, setOpen] = useState(true);
 
     return (
@@ -24,8 +24,9 @@ export default function Sidebar() {
             </div>
 
             {/* Itens de navegação */}
+            {/* Os intens de navegação podem ser refatorados para componentes para la criar a regra de usuarios */}
             <nav className="flex flex-col gap-4 mt-4 px-4 ">
-                <SidebarItem icon={<Home />} label="Meus Eventos" open={open} />
+                <SidebarItem icon={<TicketCheck />} label="Meus Eventos" open={open} />
                 <SidebarItem icon={<Settings />} label="Configurações" open={open} />
             </nav>
 
@@ -37,6 +38,7 @@ export default function Sidebar() {
     );
 }
 
+// a função poder ser criada um hook para ser usada em outros componentes
 function SidebarItem({ icon, label, open }: { icon: JSX.Element; label?: string; open: boolean }) {
     return (
         <div
@@ -48,3 +50,5 @@ function SidebarItem({ icon, label, open }: { icon: JSX.Element; label?: string;
         </div>
     );
 }
+
+

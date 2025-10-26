@@ -6,7 +6,7 @@ export function Sidebar() {
     const [open, setOpen] = useState(true);
 
     return (
-        <div className={`flex flex-col justify-between bg-turquoise text-white h-screen transition-all duration-300 
+        <div className={`  flex flex-col justify-between bg-turquoise text-white h-screen transition-all duration-300 
       ${open ? "w-56" : "w-20"} rounded-r-2xl shadow-lg`}>
 
             {/* Topo - Logo + botão */}

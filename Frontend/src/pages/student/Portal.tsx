@@ -10,7 +10,17 @@ export function PortalStudent() {
       <div>
         <h1 className="h1D">Eventos</h1>
       </div>
-      <div><Card /></div>
+      <div className="flex md:flex-row flex-col  flex-wrap justify-center gap-5">
+        {/* Pode ser pensado em criar um componete carousel para os cards futuramente */}
+        <Card />
+        <Card />
+        <Card />
+        <Card />
+        <Card />
+        <Card />
+        <Card />
+        <Card />
+      </div>
     </section>
   );
 }

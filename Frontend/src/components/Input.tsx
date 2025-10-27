@@ -1,43 +1,38 @@
-import { useState } from 'react';
+import React from "react";
 
-interface InputProps {
-    type: string;
-    label: string;
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label: string;
 }
 
-export function Input({ type = 'text', label }: InputProps) {
-    const [value, setValue] = useState('');
-    const isActive = value.length > 0;
+export function Input({ label, value, onChange, type = "text", ...props }: InputProps) {
+  const isActive = !!value;
 
-    return (
-        <div className="relative w-80 md:w-80">
-            <input
-                type={type}
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                required
-                className={`
-          w-full
-          p-2 
-          rounded
-          outline-none 
-          border-b-2 border-cyan
-          text-black h5D
-          text-base tracking-wide 
+  return (
+    <div className="relative w-80 md:w-80">
+      <input
+        type={type}
+        value={value}
+        onChange={onChange}
+        required
+        {...props}
+        className={`
+          w-full p-2 rounded outline-none 
+          border-b-2 border-cyan text-black h5D
           transition-all duration-300
-          ${isActive ? 'border-cyan-400 bg-cyan-400' : 'border-cyan'}
+          bg-transparent
+          ${isActive ? "border-cyan-400" : "border-cyan"}
         `}
-            />
-            <span
-                className={`
+      />
+      <span
+        className={`
           absolute left-0 p-2 pb-2
           text-gray-800 h4D 
           pointer-events-none transition-all duration-500
-          ${isActive ? '-translate-x-3 -translate-y-9 text-xs' : ''}
+          ${isActive ? "-translate-x-3 -translate-y-9 text-xs" : ""}
         `}
-            >
-                {label}
-            </span>
-        </div>
-    );
+      >
+        {label}
+      </span>
+    </div>
+  );
 }

@@ -7,30 +7,29 @@ type AuthContextType = {
   access: string | null;
   refresh: string | null;
   isAuthenticated: boolean;
-  // aceitar string ou number para maior compatibilidade com callers
   login: (credentials: { matricula: string | number; senha: string }) => Promise<void>;
   logout: () => void;
   hasRole: (roles: Role[] | Role) => boolean;
+  fetchWithAuth?: (url: string, options?: RequestInit) => Promise<Response>;
 };
 
 const STORAGE_KEY = "presync:auth";
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [auth, setAuth] = useState<AuthData | null>(null);
   const navigate = useNavigate();
 
-  useEffect(() => {
+  // Inicializa o estado a partir do localStorage de forma síncrona
+  const [auth, setAuth] = useState<AuthData | null>(() => {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw) as AuthData;
-        setAuth(parsed);
-      } catch {
-        localStorage.removeItem(STORAGE_KEY);
-      }
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as AuthData;
+    } catch {
+      localStorage.removeItem(STORAGE_KEY);
+      return null;
     }
-  }, [])
+  });
 
   useEffect(() => {
     if (auth) localStorage.setItem(STORAGE_KEY, JSON.stringify(auth));
@@ -39,43 +38,95 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Função de login 
   const login = async (credentials: { matricula: string | number; senha: string }) => {
-    const response = await fetch("http://127.0.0.1:8000/api/auth/token/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        matricula: credentials.matricula,
-        senha: credentials.senha,
-      }),
-    });
+    const payloads = [
+      // backend espera { matricula, password } conforme Swagger
+      { matricula: credentials.matricula, password: credentials.senha },
+      // variação em PTBR (caso o backend use 'senha')
+      { matricula: credentials.matricula, senha: credentials.senha },
+      // fallback: username/password
+      { username: credentials.matricula, password: credentials.senha },
+    ];
 
-    if (!response.ok) {
-      throw new Error("Matrícula ou senha inválidos");
+  let data: Record<string, unknown> | null = null;
+  let access: string | null = null;
+  let refresh: string | null = null;
+    let lastError: string | null = null;
+
+    for (const payload of payloads) {
+      const response = await fetch("http://127.0.0.1:8000/api/auth/token/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.ok) {
+        data = await response.json();
+        const parsed = data as Record<string, unknown>;
+        if (typeof parsed.access === "string") access = parsed.access;
+        if (typeof parsed.refresh === "string") refresh = parsed.refresh;
+        break;
+      } else {
+        try {
+          const errBody = await response.json();
+          lastError = JSON.stringify(errBody);
+        } catch {
+          lastError = `Status ${response.status}`;
+        }
+      }
     }
 
-    const data = await response.json();
-    const { access, refresh } = data;
-
-    // 👤 Buscar dados do usuário logado
-    let user: User;
-    const userResponse = await fetchWithAuth("http://127.0.0.1:8000/api/auth/users/me/");
-
-    if (userResponse.ok) {
-      const userData = await userResponse.json();
-
-      // 👇 Ajusta o formato conforme a resposta da tua API
-      user = {
-        id: String(userData.id),
-        name: userData.name || "Usuário",
-        matricula: String(userData.matricula),
-        role: userData.role?.toUpperCase() as Role, // garante que vem em MAIÚSCULO
-      };
-    } else {
-      throw new Error("Não foi possível obter os dados do usuário");
+    if (!access || !refresh) {
+      throw new Error(lastError ? `Erro ao autenticar: ${lastError}` : "Matrícula ou senha inválidos");
     }
 
-    const authData: AuthData = { user, access, refresh };
+  // Dados do usuário logado usando o endpoint confirmado
+    const userEndpoint = "http://127.0.0.1:8000/api/auth/profile/";
+
+  type UserResponseShape = {
+    id?: string | number;
+    name?: string;
+    matricula?: string | number;
+    role?: string;
+  };
+
+  let userData: UserResponseShape | null = null;
+    let lastUserError: string | null = null;
+
+    try {
+      const userResponse = await fetch(userEndpoint, {
+        headers: {
+          Authorization: `Bearer ${access}`,
+          "Accept": "application/json",
+        },
+      });
+
+      if (userResponse.ok) {
+        userData = await userResponse.json();
+      } else {
+        try {
+          const err = await userResponse.json();
+          lastUserError = JSON.stringify(err);
+        } catch {
+          lastUserError = `Status ${userResponse.status}`;
+        }
+      }
+    } catch (err) {
+      lastUserError = String(err);
+    }
+
+    if (!userData) {
+      throw new Error(lastUserError ?? "Não foi possível obter os dados do usuário");
+    }
+
+    // Ajusta o formato conforme a resposta da tua API
+    const user: User = {
+      id: String(userData.id ?? "0"),
+      name: userData.name ?? "Usuário",
+      matricula: String(userData.matricula ?? ""),
+      role: (typeof userData.role === "string" ? userData.role.toUpperCase() : "ALUNO") as Role,
+    };
+
+  const authData: AuthData = { user, access, refresh };
     setAuth(authData);
 
     // Redireciona com base na role
@@ -178,6 +229,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         login,
         logout,
         hasRole,
+        fetchWithAuth,
       }}
     >
       {children}

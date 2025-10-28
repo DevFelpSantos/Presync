@@ -1,13 +1,14 @@
-export type Role = "admin" | "professor" | "aluno";
+export type Role = "ADMIN" | "PROFESSOR" | "ALUNO"; // trocar para Role Maisculas
 
 export type User = {
   id: string;
   name: string;
-  matricula: number;
+  matricula: string;
   role: Role;
 };
 
 export type AuthData = {
   user: User;
-  token: string; 
+  access: string;
+  refresh: string;
 };

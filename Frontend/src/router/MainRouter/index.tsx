@@ -11,8 +11,8 @@ export function MainRouter() {
                 <Routes>
                     <Route path="/" element={<Login />} />
                     <Route
-                        path="/student/*"
-                        element={<PrivateRoute roles={["aluno"]} element={<StudentRouter />} />}
+                        path="/aluno/*"
+                        element={<PrivateRoute roles={["ALUNO"]} element={<StudentRouter />} />}
                     />
                 </Routes>
             </AuthProvider>

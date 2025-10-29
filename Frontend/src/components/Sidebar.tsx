@@ -1,9 +1,11 @@
 import { useState, type JSX } from "react";
 import { TicketCheck, Settings, LogOut, PanelRight } from "lucide-react";
 import Logo from "../assets/LogoUnion.svg";
+import { useAuth } from "../contexts/AuthContext";
 
 export function Sidebar() {
     const [open, setOpen] = useState(true);
+    const { logout } = useAuth();
 
     return (
         <div className={`  flex flex-col justify-between bg-turquoise text-white h-screen transition-all duration-300 
@@ -32,7 +34,9 @@ export function Sidebar() {
 
             {/* Rodapé */}
             <div className="p-4 border-t border-white">
-                <SidebarItem icon={<LogOut />} label="Finalizar Sessão" open={open} />
+                <button type="button" onClick={logout} className="w-full">
+                    <SidebarItem icon={<LogOut />} label="Finalizar Sessão" open={open} />
+                </button>
             </div>
         </div>
     );

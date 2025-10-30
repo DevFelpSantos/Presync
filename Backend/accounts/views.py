@@ -32,26 +32,6 @@ class AllProfileView(APIView):
         serializer = UserSerializer(users, many=True)
         return Response(serializer.data)
 
-# Exemplos de endpoints por role
-class AdminOnlyView(APIView):
-    permission_classes = [IsAdmin]
-    def get(self, request):
-        return Response({"detail":"Só ADMIN pode ver isso"})
-
-class ProfessorOnlyView(APIView):
-    permission_classes = [IsProfessor]
-    def get(self, request):
-        return Response({"detail":"Só PROFESSOR pode ver isso"})
-
-class AlunoOnlyView(APIView):
-    permission_classes = [IsAluno]
-    def get(self, request):
-        return Response({"detail":"Só ALUNO pode ver isso"})
-
-class AdminOrProfessorView(APIView):
-    permission_classes = [IsAdminOrProfessor]
-    def get(self, request):
-        return Response({"detail":"ADMIN ou PROFESSOR pode ver isso"})
     
 class UserListView(APIView):
     permission_classes = [AllowAny]

@@ -39,6 +39,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/", include("accounts.urls")),
     path("api/turmas/", include("turmas.urls")),
+    path("api/frequencias/", include("frequencia.urls")),
     path("api/", include("eventos.urls")),
 
     # Rotas do Swagger

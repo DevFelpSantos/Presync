@@ -1,11 +1,18 @@
 # accounts/serializers.py
 from django.contrib.auth import authenticate
 from rest_framework import serializers
-from .models import User
+from .models import User, Turma
 from django.contrib.auth.password_validation import validate_password
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+class TurmaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Turma
+        fields = ["id_turma", "descricao", "semestre", "turno"]
+        read_only_fields = ["id_turma"]
+        
 class UserSerializer(serializers.ModelSerializer):
+    turma = TurmaSerializer(read_only=True)
     class Meta:
         model = User
         fields = ["id", "email","matricula", "first_name", "last_name", "role","turma"]

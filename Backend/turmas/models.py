@@ -9,7 +9,7 @@ class Turma(models.Model):
     ]
     id_turma = models.AutoField(primary_key=True)
     semestre = models.CharField(max_length=255, blank=True)
-    turno = models.CharField(max_length=255, choices=ROLE_CHOICES, default="MATUTINO")
+    turno = models.CharField(max_length=255, choices=ROLE_CHOICES, default="NOTURNO")
     descricao = models.CharField(max_length=255, blank=True)
 
     def __str__(self):

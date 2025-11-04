@@ -2,7 +2,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from .models import Turma
-from .serializers import TurmaSerializer
+from .serializers import TurmaSerializer, AdicionarAlunosSerializer
 from .permissions import IsAdminOrProfessorCreateDelete
 from accounts.models import User
 
@@ -19,6 +19,11 @@ class TurmaViewSet(viewsets.ModelViewSet):
     serializer_class = TurmaSerializer
     permission_classes = [IsAdminOrProfessorCreateDelete]
 
+    def get_serializer_class(self):
+        if self.action == 'adicionar_alunos':
+            return AdicionarAlunosSerializer
+        return super().get_serializer_class()
+    
     @action(detail=True, methods=['post'], url_path='adicionar-alunos')
     def adicionar_alunos(self, request, pk=None):
         """

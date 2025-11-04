@@ -11,6 +11,7 @@ export function useCheckin(token: string) {
     eventoId: string | number;
     idUser?: string | number; // opcional — normalmente o backend usa o token para identificar o user
     onSuccess?: () => void;
+    frequenciaId?: number | string; // se o componente pai já souber a frequência, pode passá-la
   };
 
   // Função auxiliar para buscar o ID da frequência para um evento

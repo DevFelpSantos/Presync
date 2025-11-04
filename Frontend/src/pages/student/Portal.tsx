@@ -21,9 +21,9 @@ export function PortalStudent() {
       setLoading(true);
       setError(null);
       try {
-  // Vite exposes env via import.meta.env — usamos um cast mínimo para evitar erros de TS
-  const metaEnv = import.meta as unknown as { env?: { VITE_API_BASE?: string } };
-  const API_BASE = metaEnv.env?.VITE_API_BASE ?? "http://127.0.0.1:8000";
+        // Vite exposes env via import.meta.env — usamos um cast mínimo para evitar erros de TS
+        const metaEnv = import.meta as unknown as { env?: { VITE_API_BASE?: string } };
+        const API_BASE = metaEnv.env?.VITE_API_BASE ?? "http://127.0.0.1:8000";
         const url = `${API_BASE}/api/eventos/hoje/`;
         // Se a lógica de eventos depende do token, não tente buscar sem ele
         if (!fetchWithAuth && !access) {
@@ -58,8 +58,7 @@ export function PortalStudent() {
         if (!contentType.includes("application/json")) {
           const text = await res.text().catch(() => "");
           throw new Error(
-            `Resposta inesperada do servidor (esperado JSON). Exemplo do conteúdo: ${
-              text ? (text.length > 200 ? text.slice(0, 200) + "..." : text) : "<sem conteúdo>"
+            `Resposta inesperada do servidor (esperado JSON). Exemplo do conteúdo: ${text ? (text.length > 200 ? text.slice(0, 200) + "..." : text) : "<sem conteúdo>"
             }`
           );
         }

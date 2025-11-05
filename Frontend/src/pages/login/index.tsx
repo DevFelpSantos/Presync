@@ -39,7 +39,7 @@ export function Login() {
 
 
   return (
-    <section className="flex flex-col items-center justify-center relative">
+    <section className="flex flex-col items-center justify-center min-h-screen relative overflow-hidden">
       <img className="absolute top-0 w-full pointer-events-none" src={Waves} alt="Waves" />
       <div className="z-10">
         <img className="w-72 h-72 md:w-auto md:h-60 mt-8 md:mt-20" src={Logo} alt="Logo" />
@@ -54,7 +54,7 @@ export function Login() {
           <Button type="submit" disabled={loading} >{loading ? "Acessando..." : "Acessar"}</Button>
         </form>
       </div>
-      <div className="flex flex-row wrap justify-between w-screen absolute bottom-0 pointer-events-none">
+      <div className="flex flex-row wrap justify-between w-screen md:absolute md:bottom-0 pointer-events-none">
         <img src={PersonLogin} className="h-56 w-56 md:h-auto md:w-auto" alt="PersonaLogin" />
         <img src={PersonLogistics} className="w-64 md:h-auto md:w-auto" alt="PersonaLogistics" />
       </div>

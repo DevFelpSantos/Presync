@@ -129,20 +129,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const authData: AuthData = { user, access, refresh };
     setAuth(authData);
 
-    // Redireciona com base na role
-    switch (user.role) {
-      case "ALUNO":
-        navigate("/aluno/portal");
-        break;
-      case "PROFESSOR":
-        navigate("/professor/portal");
-        break;
-      case "ADMIN":
-        navigate("/admin");
-        break;
-      default:
-        navigate("/");
-    }
+    // Redireciona todos para a página inicial autenticada
+    navigate("/welcome");
+
   };
 
   // LOGOUT
@@ -154,7 +143,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Verifica se o usuário tem a role exigida
   const hasRole = (roles: Role[] | Role) => {
     if (!auth?.user) return false;
-    
+
     // ADMIN tem acesso a tudo
     if (auth.user.role === "ADMIN") return true;
 

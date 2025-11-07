@@ -16,7 +16,7 @@ class User(AbstractUser):
     
     email = models.EmailField(unique=True) 
     matricula = models.CharField(max_length=255,unique=True, default="") 
-    facial = models.CharField(max_length=255, blank=True, null=True) 
+    facial = models.CharField(max_length=255, blank=True, null=True, default=None) 
     turma = models.ForeignKey(Turma, on_delete=models.SET_NULL, null=True, blank=True, related_name='alunos')
     USERNAME_FIELD = 'matricula'
     REQUIRED_FIELDS = []  

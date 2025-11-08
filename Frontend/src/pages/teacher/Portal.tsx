@@ -1,4 +1,5 @@
 import PersonaTeacher from "../../assets/PersonaTeacher.svg";
+import { TableEvents } from "../../components/TableEvents";
 
 export function PortalTeacher() {
     return <section className="flex flex-col items-center gap-5">
@@ -8,6 +9,9 @@ export function PortalTeacher() {
 
         <div>
             <h1 className="h1D">Eventos</h1>
+        </div>
+        <div>
+            <TableEvents />
         </div>
     </section>;
 }

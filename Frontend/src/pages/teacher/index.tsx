@@ -2,7 +2,7 @@ import { Outlet, Route, Routes } from "react-router-dom";
 
 import { Sidebar } from "../../components/Sidebar";
 import Waves from "../../assets/wavesOpacity.svg"
-import { PortalTeacher } from "./portal";
+import { PortalTeacher } from "./Portal";
 
 const TeacherLayout=() => {
     return (

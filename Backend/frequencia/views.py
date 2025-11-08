@@ -62,7 +62,7 @@ class FrequenciaViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['put'])
     def registrar_presenca(self, request, pk=None):
         # Coordenadas do ponto de referência
-        LATITUDE_REF = -12.99516358299701
+        LATITUDE_REF = -12.99516358299701 
         LONGITUDE_REF = -38.45215280968786
         RAIO_MAXIMO_KM = 1.0
 

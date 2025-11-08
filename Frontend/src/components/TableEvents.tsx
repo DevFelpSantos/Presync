@@ -1,226 +1,249 @@
-import { useMemo, useState } from "react";
-import { type ColumnDef, flexRender, getCoreRowModel, useReactTable, getPaginationRowModel } from "@tanstack/react-table";
+import { useEffect, useMemo, useState } from "react";
+import {
+  type ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  getPaginationRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
 
 import type { ProfessorEvent } from "../types/professorEvent";
 import { useIsMobile } from "../hook/useIsMobile";
+import { useAuth } from "../contexts/AuthContext";
+
+import { useEventFrequencies } from "../hook/useEventFrequencies";
+import { EventFrequenciesModal } from "../components/EventFrequenciesModal";
 
 export function TableEvents() {
-    const isMobile = useIsMobile();
+  const { access, fetchWithAuth } = useAuth();
+  const isMobile = useIsMobile();
+  const [data, setData] = useState<ProfessorEvent[]>([]);
 
-    // 🔸 Mock de dados locais simulando a resposta da API
-    const mockEvents: ProfessorEvent[] = [
-        {
-            id_evento: 1,
-            descricao: "Reunião de Orientação",
-            data_hora: "2025-11-05T09:30:00",
-            turma: "3º ADS A",
-        },
-        {
-            id_evento: 2,
-            descricao: "Aula Prática de React",
-            data_hora: "2025-11-04T19:00:00",
-            turma: "2º ADS B",
-        },
-        {
-            id_evento: 3,
-            descricao: "Avaliação Parcial",
-            data_hora: "2025-11-02T18:30:00",
-            turma: "1º ADS A",
-        },
-        {
-            id_evento: 4,
-            descricao: "Plantão de Dúvidas",
-            data_hora: "2025-11-01T15:00:00",
-            turma: "3º ADS B",
-        },
-        {
-            id_evento: 5,
-            descricao: "Workshop de Docker",
-            data_hora: "2025-10-30T14:00:00",
-            turma: "2º ADS A",
-        },
-        {
-            id_evento: 6,
-            descricao: "Reunião de Orientação",
-            data_hora: "2025-10-29T09:30:00",
-            turma: "1º ADS B",
-        },
-        {
-            id_evento: 7,
-            descricao: "Aula Prática de React",
-            data_hora: "2025-10-28T19:00:00",
-            turma: "3º ADS A",
-        },
-        {
-            id_evento: 8,
-            descricao: "Avaliação Parcial",
-            data_hora: "2025-10-27T18:30:00",
-            turma: "2º ADS B",
-        },
-        {
-            id_evento: 9,
-            descricao: "Plantão de Dúvidas",
-            data_hora: "2025-10-26T15:00:00",
-            turma: "1º ADS A",
+  // 🔹 Controle do modal
+  const [, setSelectedEventId] = useState<number | null>(null);
+  const [selectedEventName, setSelectedEventName] = useState<string>("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // 🔹 Hook das frequências
+  const { frequencies, loading, error, fetchFrequencies } = useEventFrequencies();
+
+  useEffect(() => {
+    async function fetchEvents() {
+      try {
+        if (!access && !fetchWithAuth) {
+          console.error("⚠️ Usuário não autenticado!");
+          return;
         }
 
-    ];
+        const url = "http://127.0.0.1:8000/api/eventos/meus_eventos/";
+        let res: Response;
 
-    const [data] = useState<ProfessorEvent[]>(mockEvents);
+        if (fetchWithAuth) {
+          res = await fetchWithAuth(url);
+        } else {
+          res = await fetch(url, {
+            method: "GET",
+            headers: { Authorization: `Bearer ${access}` },
+          });
+        }
 
-    // 🔹 Define as colunas da tabela
-    const columns = useMemo<ColumnDef<ProfessorEvent>[]>(
-        () => [
-            {
-                accessorKey: "id_evento",
-                header: "#",
-            },
-            {
-                accessorKey: "descricao",
-                header: "Descrição",
-                cell: ({ getValue }) => <span className="text-cyan-400 h4D"> {getValue<string>()}</span>,
-            },
-            {
-                accessorKey: "data_hora",
-                header: "Data",
-                cell: (info) => {
-                    const date = new Date(info.getValue() as string);
-                    return date.toLocaleDateString("pt-BR");
-                },
-            },
-            {
-                accessorKey: "data_hora",
-                header: "Hora",
-                cell: (info) => {
-                    const date = new Date(info.getValue() as string);
-                    return date.toLocaleTimeString("pt-BR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                    });
-                },
-            },
-            {
-                accessorKey: "turma",
-                header: "Turma",
-            },
-        ],
-        []
-    );
+        if (!res.ok) {
+          console.error("Erro ao buscar eventos:", res.status, await res.text());
+          return;
+        }
 
-    // 🔹 Instância da tabela
-    const table = useReactTable({
-        data,
-        columns,
-        getCoreRowModel: getCoreRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        initialState: {
-            pagination: {
-                pageSize: 7, // 7 linhas por página
-            },
-        },
-    });
-
-    if (isMobile) {
-        return (
-            <div className="grid grid-cols-1 gap-4 p-3">
-                {data.map((event) => {
-                    const date = new Date(event.data_hora);
-                    const dia = date.toLocaleDateString("pt-BR");
-                    const hora = date.toLocaleTimeString("pt-BR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                    });
-
-                    return (
-                        <div
-                            key={event.id_evento}
-                            className="card bg-base-200 shadow-md hover:shadow-xl transition-all border border-base-content/10"
-                        >
-                            <div className="card-body">
-                                <h2 className="card-title text-cyan-400 text-lg">
-                                    {event.descricao}
-                                </h2>
-                                <p className="text-sm text-base-content/80">
-                                    <strong>Turma:</strong> {event.turma}
-                                </p>
-                                <p className="text-sm text-base-content/80">
-                                    <strong>Data:</strong> {dia}
-                                </p>
-                                <p className="text-sm text-base-content/80">
-                                    <strong>Hora:</strong> {hora}
-                                </p>
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-        );
+        const json = await res.json();
+        setData(json);
+      } catch (error) {
+        console.error("Erro de rede:", error);
+      }
     }
 
-    // 🔹 MODO DESKTOP: tabela
-    return (
-        <div className="w-[900px] mx-auto rounded-box border border-base-content/5 bg-base-100 p-4 shadow-2xl overflow-hidden">
-            <table className="table w-full table-fixed">
-                <thead>
-                    {table.getHeaderGroups().map((headerGroup) => (
-                        <tr className="h4D bg-turquoise text-white" key={headerGroup.id}>
-                            {headerGroup.headers.map((header, i) => (
-                                <th
-                                    key={header.id}
-                                    className={`px-3 py-2 truncate ${i === 0 ? "w-[60px] text-center" : ""
-                                        } ${i === 1 ? "w-[400px]" : ""}`}
-                                >
-                                    {flexRender(header.column.columnDef.header, header.getContext())}
-                                </th>
-                            ))}
-                        </tr>
-                    ))}
-                </thead>
+    fetchEvents();
+  }, [access, fetchWithAuth]);
 
-                <tbody>
-                    {table.getRowModel().rows.map((row) => (
-                        <tr
-                            className="h5D hover:bg-neutral-800 hover:text-white transition-colors"
-                            key={row.id}
-                        >
-                            {row.getVisibleCells().map((cell, i) => (
-                                <td
-                                    key={cell.id}
-                                    className={`px-3 py-2 truncate ${i === 0 ? "w-[60px] text-center" : ""
-                                        } ${i === 1 ? "w-[400px]" : ""}`}
-                                >
-                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                </td>
-                            ))}
-                        </tr>
-                    ))}
-                </tbody>
+  // 🔹 Define as colunas da tabela
+  const columns = useMemo<ColumnDef<ProfessorEvent>[]>(
+    () => [
+      { accessorKey: "id_evento", header: "#" },
+      {
+        accessorKey: "descricao",
+        header: "Descrição",
+        cell: ({ getValue }) => (
+          <span className="text-cyan-400 h4D">{getValue<string>()}</span>
+        ),
+      },
+      {
+        accessorKey: "data_hora",
+        header: "Data",
+        cell: (info) => {
+          const date = new Date(info.getValue() as string);
+          return date.toLocaleDateString("pt-BR");
+        },
+      },
+      {
+        accessorKey: "data_hora",
+        header: "Hora",
+        cell: (info) => {
+          const date = new Date(info.getValue() as string);
+          return date.toLocaleTimeString("pt-BR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        },
+      },
+      {
+        id: "turma",
+        header: "Turma",
+        cell: ({ row }) => row.original.turma.descricao,
+      },
+    ],
+    []
+  );
 
-            </table>
+  // 🔹 Instância da tabela
+  const table = useReactTable({
+    data,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageSize: 7 } },
+  });
 
-            {/* 🔹 Rodapé da tabela (paginação) */}
-            <div className="join flex justify-center mt-4">
-                <button
-                    className="join-item btn btn-sm"
-                    onClick={() => table.previousPage()}
-                    disabled={!table.getCanPreviousPage()}
-                >
-                    « Anterior
-                </button>
+  // 🔹 Ao clicar num evento
+  const handleOpenModal = async (event: ProfessorEvent) => {
+    setSelectedEventId(event.id_evento);
+    setSelectedEventName(event.descricao);
+    setIsModalOpen(true);
+    await fetchFrequencies(event.id_evento);
+  };
 
-                <button className="join-item btn btn-sm btn-ghost">
-                    Página {table.getState().pagination.pageIndex + 1} de{" "}
-                    {table.getPageCount()}
-                </button>
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedEventId(null);
+  };
 
-                <button
-                    className="join-item btn btn-sm"
-                    onClick={() => table.nextPage()}
-                    disabled={!table.getCanNextPage()}
-                >
-                    Próxima »
-                </button>
-            </div>
+  return (
+    <>
+      {isMobile ? (
+        // 🔹 MODO MOBILE: Cards
+        <div className="grid grid-cols-1 gap-4 p-3">
+          {data.map((event) => {
+            const date = new Date(event.data_hora);
+            const dia = date.toLocaleDateString("pt-BR");
+            const hora = date.toLocaleTimeString("pt-BR", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+
+            return (
+              <div
+                key={`mobile_${event.id_evento}`}
+                className="card bg-base-200 shadow-md hover:shadow-xl transition-all border border-base-content/10 cursor-pointer"
+                onClick={() => handleOpenModal(event)}
+              >
+                <div className="card-body">
+                  <h2 className="card-title text-cyan-400 text-lg">
+                    {event.descricao}
+                  </h2>
+                  <p className="text-sm text-base-content/80">
+                    <strong>Turma:</strong> {event.turma.descricao}
+                  </p>
+                  <p className="text-sm text-base-content/80">
+                    <strong>Data:</strong> {dia}
+                  </p>
+                  <p className="text-sm text-base-content/80">
+                    <strong>Hora:</strong> {hora}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
-    );
+      ) : (
+        // 🔹 MODO DESKTOP: Tabela
+        <div className="w-[900px] mx-auto rounded-box border border-base-content/5 bg-base-100 p-4 shadow-2xl overflow-hidden">
+          <table className="table w-full table-fixed">
+            <thead>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr
+                  className="h4D bg-turquoise text-white"
+                  key={`desktop_header_${headerGroup.id}`}
+                >
+                  {headerGroup.headers.map((header, i) => (
+                    <th
+                      key={`desktop_header_cell_${header.id}`}
+                      className={`px-3 py-2 truncate ${
+                        i === 0 ? "w-[60px] text-center" : ""
+                      } ${i === 1 ? "w-[300px]" : ""}`}
+                    >
+                      {flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+
+            <tbody>
+              {table.getRowModel().rows.map((row) => (
+                <tr
+                  className="h5D hover:bg-neutral-800 hover:text-white transition-colors cursor-pointer"
+                  key={`desktop_row_${row.id}`}
+                  onClick={() => handleOpenModal(row.original)}
+                >
+                  {row.getVisibleCells().map((cell, i) => (
+                    <td
+                      key={`desktop_cell_${cell.id}`}
+                      className={`px-3 py-2 truncate ${
+                        i === 0 ? "w-[60px] text-center" : ""
+                      } ${i === 1 ? "w-[400px]" : ""}`}
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {/* 🔹 Rodapé da tabela (paginação) */}
+          <div className="join flex justify-center mt-4">
+            <button
+              className="join-item btn btn-sm"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+            >
+              « Anterior
+            </button>
+
+            <button className="join-item btn btn-sm btn-ghost">
+              Página {table.getState().pagination.pageIndex + 1} de{" "}
+              {table.getPageCount()}
+            </button>
+
+            <button
+              className="join-item btn btn-sm"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+            >
+              Próxima »
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 🔹 Modal de Frequências */}
+      <EventFrequenciesModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        eventName={selectedEventName}
+        frequencies={frequencies}
+        loading={loading}
+        error={error}
+      />
+    </>
+  );
 }

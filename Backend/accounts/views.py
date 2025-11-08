@@ -36,6 +36,11 @@ class AllProfileView(APIView):
 class UserListView(APIView):
     permission_classes = [AllowAny]
     def get(self, request):
-        users = User.objects.all()
+        users = User.objects.all().order_by('-id')
         serializer = UserSerializer(users, many=True)
         return Response(serializer.data)
+    
+class UserDeleteView(generics.DestroyAPIView):
+    queryset = User.objects.all()
+    permission_classes = [IsAdmin]  # apenas admin pode deletar
+    lookup_field = 'id'

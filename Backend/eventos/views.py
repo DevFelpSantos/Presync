@@ -6,9 +6,10 @@ from django.utils import timezone
 from datetime import datetime
 from django.db import transaction
 from .models import Evento
-from .serializers import EventoSerializer, EventoHojeSerializer
+from .serializers import EventoDetailSerializer, EventoSerializer, EventoHojeSerializer
 from accounts.models import User
 from frequencia.models import Frequencia
+from rest_framework.exceptions import PermissionDenied
 
 class EventoViewSet(viewsets.ModelViewSet):
     queryset = Evento.objects.all()
@@ -16,9 +17,14 @@ class EventoViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     
     def perform_create(self, serializer):
+        user = self.request.user  # usuário autenticado
+         
+        if user.role == User.ALUNO:
+            raise PermissionDenied("Apenas professores e Administradores podem criar eventos.")
+        
         with transaction.atomic():
             # Salva o evento
-            evento = serializer.save()
+            evento = serializer.save(criado_por=user)
             
             # Busca todos os alunos da turma
             alunos = User.objects.filter(
@@ -42,7 +48,6 @@ class EventoViewSet(viewsets.ModelViewSet):
     
     
     @action(detail=False, methods=['get'])
-    
     def hoje(self, request):
         hoje = timezone.localtime().date()
         # Buscar apenas eventos de hoje que estejam relacionados ao usuário logado
@@ -53,4 +58,15 @@ class EventoViewSet(viewsets.ModelViewSet):
         ).distinct().order_by('data_hora')
 
         serializer = EventoHojeSerializer(eventos_hoje, many=True, context={'request': request})
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['get'])
+    def meus_eventos(self, request):
+        user = request.user
+        
+        if user.role == User.ALUNO:
+            raise PermissionDenied("Apenas professores e Administradores podem acessar seus eventos.")
+        
+        eventos = Evento.objects.filter(criado_por=user).order_by('-data_hora')
+        serializer = EventoDetailSerializer(eventos, many=True)
         return Response(serializer.data)

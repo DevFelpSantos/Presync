@@ -8,10 +8,10 @@ import {
 } from "@tanstack/react-table";
 
 import type { ProfessorEvent } from "../types/professorEvent";
-import { useIsMobile } from "../hook/useIsMobile";
+import { useIsMobile } from "../hooks/useIsMobile";
 import { useAuth } from "../contexts/AuthContext";
 
-import { useEventFrequencies } from "../hook/useEventFrequencies";
+import { useEventFrequencies } from "../hooks/useEventFrequencies";
 import { EventFrequenciesModal } from "../components/EventFrequenciesModal";
 
 export function TableEvents() {
@@ -139,7 +139,7 @@ export function TableEvents() {
             return (
               <div
                 key={`mobile_${event.id_evento}`}
-                className="card bg-base-200 shadow-md hover:shadow-xl transition-all border border-base-content/10 cursor-pointer"
+                className="card shadow-md hover:shadow-xl transition-all border border-base-content/10 cursor-pointer"
                 onClick={() => handleOpenModal(event)}
               >
                 <div className="card-body">

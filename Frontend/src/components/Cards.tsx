@@ -1,7 +1,7 @@
 import { Button } from "./Button";
 import { Calendar, Clock, MonitorCog } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
-import { useCheckin } from "../hook/useCheckin";
+import { useCheckin } from "../hooks/useCheckin";
 import { toast } from "react-toastify";
 
 type CardProps = {

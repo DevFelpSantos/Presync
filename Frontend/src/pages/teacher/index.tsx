@@ -3,6 +3,7 @@ import { Outlet, Route, Routes } from "react-router-dom";
 import { Sidebar } from "../../components/Sidebar";
 import Waves from "../../assets/wavesOpacity.svg"
 import { PortalTeacher } from "./Portal";
+import { NewEvent } from "./NewEvent";
 
 const TeacherLayout=() => {
     return (
@@ -38,6 +39,7 @@ export function TeacherRouter() {
         <Routes>
             <Route element={<TeacherLayout />}>
                 <Route path="portal" element={<PortalTeacher />} />
+                <Route path="criar-evento" element={<NewEvent />} />
             </Route>
         </Routes>
     )

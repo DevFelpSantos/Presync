@@ -3,7 +3,7 @@ import { LogOut, PanelRight } from "lucide-react";
 import Logo from "../assets/LogoUnion.svg";
 import { useAuth } from "../contexts/AuthContext";
 import { Link } from "react-router-dom";
-import { useSidebarNav } from "../hook/useSidebarNav";
+import { useSidebarNav } from "../hooks/useSidebarNav";
 
 export function Sidebar() {
   const [open, setOpen] = useState(true);

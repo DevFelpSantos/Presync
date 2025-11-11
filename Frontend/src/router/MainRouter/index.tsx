@@ -4,6 +4,7 @@ import { StudentRouter } from "../../pages/student";
 import { PrivateRoute } from "../PrivateRoute";
 import { AuthProvider } from "../../contexts/AuthContext";
 import { Welcome } from "../../pages/public";
+import { TeacherRouter } from "../../pages/teacher";
 
 export function MainRouter() {
     return (
@@ -17,6 +18,10 @@ export function MainRouter() {
                     <Route
                         path="/aluno/*"
                         element={<PrivateRoute roles={["ALUNO"]} element={<StudentRouter />} />}
+                    />
+                    <Route
+                        path="/professor/*"
+                        element={<PrivateRoute roles={["PROFESSOR"]} element={<TeacherRouter />} />}
                     />
                 </Routes>
             </AuthProvider>

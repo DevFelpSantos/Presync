@@ -201,6 +201,7 @@ CORS_ALLOW_HEADERS = [
     'user-agent',
     'x-csrftoken',
     'x-requested-with',
+    "X-Evento-ID",  # 👈 libera o header customizado
 ]
 
 # Para produção:

@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User, Role, AuthData } from "../types/auth";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+
 
 type AuthContextType = {
   user: User | null;
@@ -47,9 +49,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       { username: credentials.matricula, password: credentials.senha },
     ];
 
-  let data: Record<string, unknown> | null = null;
-  let access: string | null = null;
-  let refresh: string | null = null;
+    let data: Record<string, unknown> | null = null;
+    let access: string | null = null;
+    let refresh: string | null = null;
     let lastError: string | null = null;
 
     for (const payload of payloads) {
@@ -79,17 +81,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       throw new Error(lastError ? `Erro ao autenticar: ${lastError}` : "Matrícula ou senha inválidos");
     }
 
-  // Dados do usuário logado usando o endpoint confirmado
+    // Dados do usuário logado usando o endpoint confirmado
     const userEndpoint = "http://127.0.0.1:8000/api/auth/profile/";
 
-  type UserResponseShape = {
-    id?: string | number;
-    name?: string;
-    matricula?: string | number;
-    role?: string;
-  };
+    type UserResponseShape = {
+      last_name: string;
+      first_name: string;
+      email: string | undefined;
+      id?: string | number;
+      name?: string;
+      matricula?: string | number;
+      role?: string;
+    };
 
-  let userData: UserResponseShape | null = null;
+    let userData: UserResponseShape | null = null;
     let lastUserError: string | null = null;
 
     try {
@@ -119,30 +124,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     // Ajusta o formato conforme a resposta da tua API
+    const fullName = `${userData.first_name ?? ""} ${userData.last_name ?? ""}`.trim();
+
     const user: User = {
       id: String(userData.id ?? "0"),
-      name: userData.name ?? "Usuário",
+      name: fullName || userData.name || userData.email || "Usuário",
       matricula: String(userData.matricula ?? ""),
       role: (typeof userData.role === "string" ? userData.role.toUpperCase() : "ALUNO") as Role,
     };
 
-  const authData: AuthData = { user, access, refresh };
+
+    const authData: AuthData = { user, access, refresh };
     setAuth(authData);
 
-    // Redireciona com base na role
-    switch (user.role) {
-      case "ALUNO":
-        navigate("/aluno/portal");
-        break;
-      case "PROFESSOR":
-        navigate("/professor/portal");
-        break;
-      case "ADMIN":
-        navigate("/admin");
-        break;
-      default:
-        navigate("/");
-    }
+    // 🔔 Notificação de boas-vindas
+    toast.success(`Seja Bem-vindo(a), ${user.name}!`, {
+      autoClose: 8000,
+    });
+
+    // Redireciona todos para a página inicial autenticada
+    navigate("/welcome");
+
   };
 
   // LOGOUT
@@ -154,6 +156,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Verifica se o usuário tem a role exigida
   const hasRole = (roles: Role[] | Role) => {
     if (!auth?.user) return false;
+
+    // ADMIN tem acesso a tudo
+    if (auth.user.role === "ADMIN") return true;
+
     const list = Array.isArray(roles) ? roles : [roles];
     return list.includes(auth.user.role);
   };
@@ -205,7 +211,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // Se receber 401 (Unauthorized), tenta renovar o token e refaz a requisição
     if (response.status === 401) {
       const tokenRenovado = await refreshToken();
-      
+
       if (tokenRenovado && auth?.access) {
         // Atualiza o header com o novo token e tenta novamente
         authOptions.headers = {

@@ -82,11 +82,6 @@ export function PortalStudent() {
     load();
   }, [access, fetchWithAuth]);
 
-  // Nota: estamos assumindo que `id_evento` pode servir como `frequenciaId` se
-  // a API não fornecer um id de frequência separado. Se no backend existir
-  // uma entidade `frequencia` com id distinto, precisaremos buscar esse id
-  // ou incluir no payload do endpoint de eventos.
-
   return (
     <section className="flex flex-col items-center gap-5">
       <div className="flex flex-row justify-end w-full">

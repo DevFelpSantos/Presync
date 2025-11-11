@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Frequencia } from "../hook/useEventFrequencies";
+import type { Frequencia } from "../hooks/useEventFrequencies";
 
 interface EventFrequenciesModalProps {
   isOpen: boolean;

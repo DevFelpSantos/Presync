@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User, Role, AuthData } from "../types/auth";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+
 
 type AuthContextType = {
   user: User | null;
@@ -83,6 +85,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const userEndpoint = "http://127.0.0.1:8000/api/auth/profile/";
 
     type UserResponseShape = {
+      last_name: string;
+      first_name: string;
+      email: string | undefined;
       id?: string | number;
       name?: string;
       matricula?: string | number;
@@ -119,15 +124,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     // Ajusta o formato conforme a resposta da tua API
+    const fullName = `${userData.first_name ?? ""} ${userData.last_name ?? ""}`.trim();
+
     const user: User = {
       id: String(userData.id ?? "0"),
-      name: userData.name ?? "Usuário",
+      name: fullName || userData.name || userData.email || "Usuário",
       matricula: String(userData.matricula ?? ""),
       role: (typeof userData.role === "string" ? userData.role.toUpperCase() : "ALUNO") as Role,
     };
 
+
     const authData: AuthData = { user, access, refresh };
     setAuth(authData);
+
+    // 🔔 Notificação de boas-vindas
+    toast.success(`Seja Bem-vindo(a), ${user.name}!`, {
+      autoClose: 8000,
+    });
 
     // Redireciona todos para a página inicial autenticada
     navigate("/welcome");

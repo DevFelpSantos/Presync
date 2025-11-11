@@ -1,7 +1,7 @@
 import React from "react";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label: string;
+  label?: string;
 }
 
 export function Input({ label, value, onChange, type = "text", ...props }: InputProps) {
@@ -16,7 +16,7 @@ export function Input({ label, value, onChange, type = "text", ...props }: Input
         required
         {...props}
         className={`
-          w-full p-2 rounded outline-none 
+          w-full p-2 rounded outline-none
           border-b-2 border-cyan text-black h5D
           transition-all duration-300
           bg-transparent

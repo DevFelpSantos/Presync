@@ -1,9 +1,15 @@
-import datetime
 from pathlib import Path
 import os
+import environ
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+env = environ.Env(
+    DEBUG=(bool, False)
+)
+environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
+
 
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
@@ -13,7 +19,7 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'v7u1qiy9daks-d(4wm+wz6ig^(r&2xjn6ld7ojf2m2508@0=w!'
+SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -54,16 +60,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'presenca_project.urls'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'postgres',
-        'USER': 'postgres',
-        'PASSWORD': 'SsHBMnnNwrdzXaKL',
-        'HOST': 'db.mxbzswvpvgcpcngumkei.supabase.co',
-        'PORT': '5432',
-    }
-}
+DATABASES = {'default': env.db()}
 
 #   postgresql_local:
 # DATABASES = {
@@ -203,6 +200,8 @@ CORS_ALLOW_HEADERS = [
     'x-requested-with',
     "X-Evento-ID",  # 👈 libera o header customizado
 ]
+
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.dev'] # Permite subdomínios do ngrok para testes remotos
 
 # Para produção:
 # CORS_ALLOWED_ORIGINS = [

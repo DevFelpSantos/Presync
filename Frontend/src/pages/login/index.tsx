@@ -6,6 +6,7 @@ import { Input } from "../../components/Input"
 import { Button } from "../../components/Button"
 import { useAuth } from "../../contexts/AuthContext"
 import { useState } from "react"
+import { toast } from "react-toastify"
 
 export function Login() {
   const { login } = useAuth(); // 👈 Importante — pega a função login do contexto
@@ -18,7 +19,9 @@ export function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    // mostra toast de loading enquanto faz a requisição
     setLoading(true);
+    const loadingId = toast.loading("Acessando...");
 
     try {
       if (!matricula.trim()) {
@@ -27,12 +30,14 @@ export function Login() {
 
       await login({ matricula, senha }); // 👈 envia como string direto
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Erro desconhecido.");
-      }
+      let message = "Não foi possível fazer login.";
+      if (err instanceof Error) message = err.message;
+      setError(message);
+      // mostra toast de erro específico
+      toast.dismiss(loadingId);
+      toast.error(`Não foi possível fazer login.`);
     } finally {
+      toast.dismiss(loadingId);
       setLoading(false);
     }
   };

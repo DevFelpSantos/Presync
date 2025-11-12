@@ -8,7 +8,19 @@ export default function PageLayout() {
   const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 
   return (
-    <div className="relative min-h-screen grid md:grid-cols-[auto_1fr] bg-gray-50">
+    <div className="relative min-h-screen grid md:grid-cols-[auto_1fr]">
+      {/* Waves de fundo - atrás de tudo */}
+      <div className="fixed bottom-0 left-0 right-0 w-full -z-10 pointer-events-none">
+        <img
+          className="w-full rotate-180 select-none pointer-events-none"
+          src={Waves}
+          alt="Waves"
+        />
+      </div>
+
+      {/* Fundo cinza */}
+      <div className="fixed inset-0 -z-20 pointer-events-none" />
+
       {/* Botão hamburguer - visível apenas no mobile */}
       <button
         onClick={toggleMenu}
@@ -28,15 +40,6 @@ export default function PageLayout() {
         <div className="flex-1 overflow-y-auto pb-[180px]">
           {/* Outlet renderiza o conteúdo específico da rota */}
           <Outlet />
-        </div>
-
-        {/* Rodapé com ondas */}
-        <div className="w-full fixed bottom-0 left-0 z-[-1]">
-          <img
-            className="w-full rotate-180 select-none pointer-events-none"
-            src={Waves}
-            alt="Waves"
-          />
         </div>
       </main>
     </div>

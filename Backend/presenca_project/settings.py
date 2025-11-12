@@ -62,6 +62,8 @@ ROOT_URLCONF = 'presenca_project.urls'
 
 DATABASES = {'default': env.db()}
 
+DATABASES['default']['OPTIONS'] = {'sslmode': 'require'} # Força SSL (necessário para alguns serviços como Heroku e Supabase)
+
 #   postgresql_local:
 # DATABASES = {
 #     'default': {

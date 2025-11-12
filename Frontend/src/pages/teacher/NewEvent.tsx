@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Input } from "../../components/Input";
 import { Button } from "../../components/Button";
 import { TurmaAutocomplete } from "../../components/TurmaAutocomplete";
 import { api } from "../../service/api";
 import { type Turma } from "../../hooks/useBuscarTurmas";
+import { toast } from "react-toastify";
+import type { AxiosError } from "axios";
 
 import PersonaTeacher from "../../assets/PersonaTeacher.svg";
 import { useAuth } from "../../contexts/AuthContext";
@@ -16,30 +18,53 @@ interface EventoPayload {
 }
 
 export function NewEvent() {
-    const { user, access } = useAuth(); // pega usuário e token JWT
+    const { user, access } = useAuth();
     const [descricao, setDescricao] = useState("");
     const [data, setData] = useState("");
     const [hora, setHora] = useState("");
     const [turmaSelecionada, setTurmaSelecionada] = useState<Turma | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    // 🔹 Função de submit com useCallback
+    const handleSubmit = useCallback(async (e: React.FormEvent) => {
         e.preventDefault();
 
+        // Validação inline dentro do callback
+        if (!descricao.trim()) {
+            toast.warning("Descrição do evento é obrigatória.");
+            return;
+        }
+        if (!data) {
+            toast.warning("Data do evento é obrigatória.");
+            return;
+        }
+        if (!hora) {
+            toast.warning("Hora do evento é obrigatória.");
+            return;
+        }
         if (!turmaSelecionada) {
-            alert("Selecione uma turma antes de criar o evento!");
+            toast.warning("Selecione uma turma antes de criar o evento!");
             return;
         }
 
-        const dataHora = `${data}T${hora}:00`;
+        if (!user?.id) {
+            toast.error("Usuário não autenticado. Faça login novamente.");
+            return;
+        }
 
-        const payload: EventoPayload = {
-            turma: turmaSelecionada.id_turma,
-            descricao,
-            data_hora: dataHora,
-            criado_por: Number(user?.id),
-        };
+        setIsSubmitting(true);
+        const loadingToastId = toast.loading("Criando evento...");
 
         try {
+            const dataHora = `${data}T${hora}:00`;
+
+            const payload: EventoPayload = {
+                turma: turmaSelecionada.id_turma,
+                descricao,
+                data_hora: dataHora,
+                criado_por: Number(user.id),
+            };
+
             const res = await api.post("/eventos/", payload, {
                 headers: {
                     Authorization: `Bearer ${access}`,
@@ -48,21 +73,31 @@ export function NewEvent() {
             });
 
             if (res.status === 201 || res.status === 200) {
-                alert("✅ Evento criado com sucesso!");
+                toast.dismiss(loadingToastId);
+                toast.success("✅ Evento criado com sucesso!");
+
+                // Limpa o formulário
                 setDescricao("");
                 setData("");
                 setHora("");
                 setTurmaSelecionada(null);
             }
-        } catch (err: unknown) {
-            if (err instanceof Error) {
-                console.error("Erro ao criar evento:", err.message);
-            } else {
-                console.error("Erro desconhecido:", err);
-            }
-            alert("❌ Erro ao criar evento, verifique os dados.");
+        } catch (err) {
+            const axiosErr = err as AxiosError<{ detail?: string; message?: string }>;
+            const errorMsg =
+                axiosErr.response?.data?.detail ||
+                axiosErr.response?.data?.message ||
+                axiosErr.message ||
+                "Erro ao criar evento. Verifique os dados e tente novamente.";
+
+            toast.dismiss(loadingToastId);
+            toast.error(`❌ ${errorMsg}`);
+
+            console.error("Erro ao criar evento:", err);
+        } finally {
+            setIsSubmitting(false);
         }
-    };
+    }, [data, hora, descricao, turmaSelecionada, user?.id, access]);
 
 
     return (
@@ -99,7 +134,9 @@ export function NewEvent() {
                     </div>
 
                     <div className="flex justify-center w-full mt-4">
-                        <Button type="submit">Criar Evento</Button>
+                        <Button className="cursor-auto" type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? "Criando..." : "Criar Evento"}
+                        </Button>
                     </div>
                 </form>
             </div>

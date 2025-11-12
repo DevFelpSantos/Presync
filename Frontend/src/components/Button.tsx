@@ -14,7 +14,7 @@ export function Button({ children, className = "", ...props }: ButtonProps)  {
         transition-all duration-75
         bg-gray-200 h5D
         hover:bg-linear-to-r hover:from-cyan hover:to-turquoise
-        text-gray-900 hover:text-white
+        text-gray-900 hover:text-white cursor-pointer "
         ${className}
       `}
     >

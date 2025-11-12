@@ -1,11 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-  type ColumnDef,
-  flexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import { type ColumnDef, flexRender, getCoreRowModel, getPaginationRowModel, useReactTable } from "@tanstack/react-table";
 
 import type { ProfessorEvent } from "../types/professorEvent";
 import { useIsMobile } from "../hooks/useIsMobile";
@@ -14,6 +8,7 @@ import { useEventFrequencies } from "../hooks/useEventFrequencies";
 import { EventFrequenciesModal } from "../components/EventFrequenciesModal";
 import { api } from "../service/api";
 import type { AxiosError } from "axios";
+import { toast } from "react-toastify";
 
 export function TableEvents() {
   const { isAuthenticated } = useAuth();
@@ -31,8 +26,11 @@ export function TableEvents() {
   // 🔹 Hook das frequências
   const { frequencies, loading, error: freqError, fetchFrequencies } = useEventFrequencies();
 
-  // 🔹 Função isolada para buscar eventos
-  const fetchEvents = async (): Promise<void> => {
+  // 🔹 Ref para rastrear se já foi feita a requisição (evita múltiplos toasts)
+  const hasInitialized = useRef(false);
+
+  // 🔹 Função isolada para buscar eventos com useCallback
+  const fetchEvents = useCallback(async (): Promise<void> => {
     if (!isAuthenticated) {
       setError("Usuário não autenticado.");
       return;
@@ -40,10 +38,13 @@ export function TableEvents() {
 
     setLoadingEvents(true);
     setError(null);
+    const loadingToastId = toast.loading("Carregando eventos...");
 
     try {
       const { data } = await api.get<ProfessorEvent[]>("/eventos/meus_eventos/");
       setData(data);
+      toast.dismiss(loadingToastId);
+      toast.success("Eventos carregados com sucesso!");
     } catch (err) {
       const axiosErr = err as AxiosError<{ detail?: string; message?: string }>;
       const message =
@@ -52,14 +53,20 @@ export function TableEvents() {
         axiosErr.message ||
         "Erro ao carregar eventos.";
       setError(message);
+      toast.dismiss(loadingToastId);
+      toast.error(message);
     } finally {
       setLoadingEvents(false);
     }
-  };
-
-  useEffect(() => {
-    void fetchEvents();
   }, [isAuthenticated]);
+
+  // 🔹 useEffect que garante uma única execução ao autenticar
+  useEffect(() => {
+    if (isAuthenticated && !hasInitialized.current) {
+      hasInitialized.current = true;
+      void fetchEvents();
+    }
+  }, [isAuthenticated, fetchEvents]);
 
   // 🔹 Define as colunas da tabela
   const columns = useMemo<ColumnDef<ProfessorEvent>[]>(
@@ -76,25 +83,33 @@ export function TableEvents() {
         accessorKey: "data_hora",
         header: "Data",
         cell: (info) => {
-          const date = new Date(info.getValue() as string);
-          return date.toLocaleDateString("pt-BR");
+          try {
+            const date = new Date(info.getValue() as string);
+            return date.toLocaleDateString("pt-BR");
+          } catch {
+            return "—";
+          }
         },
       },
       {
         accessorKey: "data_hora",
         header: "Hora",
         cell: (info) => {
-          const date = new Date(info.getValue() as string);
-          return date.toLocaleTimeString("pt-BR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          });
+          try {
+            const date = new Date(info.getValue() as string);
+            return date.toLocaleTimeString("pt-BR", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+          } catch {
+            return "—";
+          }
         },
       },
       {
         id: "turma",
         header: "Turma",
-        cell: ({ row }) => row.original.turma.descricao,
+        cell: ({ row }) => row.original.turma?.descricao || "—",
       },
     ],
     []
@@ -114,7 +129,15 @@ export function TableEvents() {
     setSelectedEventId(event.id_evento);
     setSelectedEventName(event.descricao);
     setIsModalOpen(true);
-    await fetchFrequencies(event.id_evento);
+    const loadingToastId = toast.loading("Carregando frequências...");
+    
+    try {
+      await fetchFrequencies(event.id_evento);
+      toast.dismiss(loadingToastId);
+    } catch {
+      toast.dismiss(loadingToastId);
+      toast.error("Erro ao carregar frequências do evento.");
+    }
   };
 
   const handleCloseModal = () => {

@@ -79,7 +79,7 @@ export function EventFrequenciesModal({
                         f.presente ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"
                       }`}
                     >
-                      {f.presente ? "Presente" : "Faltou"}
+                      {f.presente ? "Presente" : "Ausente"}
                     </span>
                   </div>
                 </li>

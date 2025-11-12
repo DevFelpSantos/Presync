@@ -10,14 +10,18 @@ import {
 import type { ProfessorEvent } from "../types/professorEvent";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { useAuth } from "../contexts/AuthContext";
-
 import { useEventFrequencies } from "../hooks/useEventFrequencies";
 import { EventFrequenciesModal } from "../components/EventFrequenciesModal";
+import { api } from "../service/api";
+import type { AxiosError } from "axios";
 
 export function TableEvents() {
-  const { access, fetchWithAuth } = useAuth();
+  const { isAuthenticated } = useAuth();
   const isMobile = useIsMobile();
+
   const [data, setData] = useState<ProfessorEvent[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loadingEvents, setLoadingEvents] = useState(false);
 
   // 🔹 Controle do modal
   const [, setSelectedEventId] = useState<number | null>(null);
@@ -25,42 +29,37 @@ export function TableEvents() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // 🔹 Hook das frequências
-  const { frequencies, loading, error, fetchFrequencies } = useEventFrequencies();
+  const { frequencies, loading, error: freqError, fetchFrequencies } = useEventFrequencies();
 
-  useEffect(() => {
-    async function fetchEvents() {
-      try {
-        if (!access && !fetchWithAuth) {
-          console.error("⚠️ Usuário não autenticado!");
-          return;
-        }
-
-        const url = "http://127.0.0.1:8000/api/eventos/meus_eventos/";
-        let res: Response;
-
-        if (fetchWithAuth) {
-          res = await fetchWithAuth(url);
-        } else {
-          res = await fetch(url, {
-            method: "GET",
-            headers: { Authorization: `Bearer ${access}` },
-          });
-        }
-
-        if (!res.ok) {
-          console.error("Erro ao buscar eventos:", res.status, await res.text());
-          return;
-        }
-
-        const json = await res.json();
-        setData(json);
-      } catch (error) {
-        console.error("Erro de rede:", error);
-      }
+  // 🔹 Função isolada para buscar eventos
+  const fetchEvents = async (): Promise<void> => {
+    if (!isAuthenticated) {
+      setError("Usuário não autenticado.");
+      return;
     }
 
-    fetchEvents();
-  }, [access, fetchWithAuth]);
+    setLoadingEvents(true);
+    setError(null);
+
+    try {
+      const { data } = await api.get<ProfessorEvent[]>("/eventos/meus_eventos/");
+      setData(data);
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ detail?: string; message?: string }>;
+      const message =
+        axiosErr.response?.data?.detail ||
+        axiosErr.response?.data?.message ||
+        axiosErr.message ||
+        "Erro ao carregar eventos.";
+      setError(message);
+    } finally {
+      setLoadingEvents(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchEvents();
+  }, [isAuthenticated]);
 
   // 🔹 Define as colunas da tabela
   const columns = useMemo<ColumnDef<ProfessorEvent>[]>(
@@ -122,6 +121,15 @@ export function TableEvents() {
     setIsModalOpen(false);
     setSelectedEventId(null);
   };
+
+  // 🔹 Loader e erros globais
+  if (loadingEvents) {
+    return <div className="text-center mt-6">Carregando eventos...</div>;
+  }
+
+  if (error) {
+    return <div className="text-red-500 text-center mt-6">{error}</div>;
+  }
 
   return (
     <>
@@ -209,7 +217,7 @@ export function TableEvents() {
             </tbody>
           </table>
 
-          {/* 🔹 Rodapé da tabela (paginação) */}
+          {/* 🔹 Paginação */}
           <div className="join flex justify-center mt-4">
             <button
               className="join-item btn btn-sm"
@@ -242,7 +250,7 @@ export function TableEvents() {
         eventName={selectedEventName}
         frequencies={frequencies}
         loading={loading}
-        error={error}
+        error={freqError}
       />
     </>
   );

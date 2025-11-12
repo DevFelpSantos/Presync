@@ -24,7 +24,7 @@ SECRET_KEY = env('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['.onrender.com', 'localhost']
 
 
 # Application definition
@@ -201,7 +201,7 @@ CORS_ALLOW_HEADERS = [
     "X-Evento-ID",  # 👈 libera o header customizado
 ]
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.dev'] # Permite subdomínios do ngrok para testes remotos
+# ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.dev'] # Permite subdomínios do ngrok para testes remotos
 
 # Para produção:
 # CORS_ALLOWED_ORIGINS = [

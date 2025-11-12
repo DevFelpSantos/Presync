@@ -74,8 +74,9 @@ class FrequenciaViewSet(viewsets.ModelViewSet):
             )
 
         try:
-            latitude = float(request.query_params.get('latitude', 0))
-            longitude = float(request.query_params.get('longitude', 0))
+            latitude = float(request.query_params.get('latitude') or request.data.get('latitude') or 0)
+            longitude = float(request.query_params.get('longitude') or request.data.get('longitude') or 0)
+
         except (TypeError, ValueError):
             return Response(
                 {"error": "Latitude e longitude devem ser números válidos"}, 

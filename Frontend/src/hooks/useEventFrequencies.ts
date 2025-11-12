@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useAuth } from "../contexts/AuthContext"; // ajusta o caminho se precisar
+import { useAuth } from "../contexts/AuthContext";
+import { api } from "../service/api";
 
-// Tipos explícitos para melhor segurança
+// Tipos explícitos
 interface Aluno {
   id: number;
   email: string;
@@ -23,38 +24,33 @@ export interface Frequencia {
 }
 
 export function useEventFrequencies() {
-  const { access: token } = useAuth(); // 🔹 pegando direto do contexto
-  const [loading, setLoading] = useState(false);
+  const { access: token } = useAuth();
   const [frequencies, setFrequencies] = useState<Frequencia[]>([]);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchFrequencies = async (eventId: number) => {
+  const fetchFrequencies = async (eventId: number): Promise<void> => {
     setLoading(true);
     setError(null);
 
     try {
       if (!token) throw new Error("Token não encontrado no contexto de autenticação");
 
-      const response = await fetch("http://127.0.0.1:8000/api/frequencias/por_evento/", {
-        method: "GET",
+      const response = await api.get<Frequencia[]>("/frequencias/por_evento/", {
         headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${token}`,
           "X-Evento-ID": String(eventId),
         },
       });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Erro ao buscar frequências: ${errorText}`);
-      }
-
-      const data: Frequencia[] = await response.json();
-      setFrequencies(data);
+      setFrequencies(response.data);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Erro desconhecido";
-      setError(message);
-      console.error(message);
+      if (err instanceof Error) {
+        setError(err.message);
+        console.error("Erro ao buscar frequências:", err.message);
+      } else {
+        setError("Erro desconhecido");
+        console.error("Erro ao buscar frequências:", err);
+      }
     } finally {
       setLoading(false);
     }

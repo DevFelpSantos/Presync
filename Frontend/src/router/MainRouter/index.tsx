@@ -13,7 +13,7 @@ export function MainRouter() {
                 <Routes>
                     <Route path="/" element={<Login />} />
                     <Route
-                        path="/welcome"
+                        path="/welcome/*"
                         element={<PrivateRoute element={<Welcome />} />} />
                     <Route
                         path="/aluno/*"

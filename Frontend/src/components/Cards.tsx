@@ -1,6 +1,5 @@
 import { Button } from "./Button";
 import { Calendar, Clock, MonitorCog } from "lucide-react";
-import { useAuth } from "../contexts/AuthContext";
 import { useCheckin } from "../hooks/useCheckin";
 import { toast } from "react-toastify";
 
@@ -13,8 +12,7 @@ type CardProps = {
 };
 
 export function Card({ eventoId, title, teacher, date, time }: CardProps) {
-    const { access } = useAuth();
-    const { fazerCheckin, loading, success } = useCheckin(access ?? "");
+    const { fazerCheckin, loading, success } = useCheckin();
 
     const onCheckin = async () => {
         const toastId = toast.loading("Fazendo check-in...");

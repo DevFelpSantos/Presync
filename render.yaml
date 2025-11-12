@@ -1,12 +1,12 @@
-services: 
-type: web
-  name: presync-backend
-  env: python
-  rootDir: Backend
-  buildCommand: pip install -r requirements.txt
-  startCommand: gunicorn backend.wsgi:application
-  envVars:
-key: DJANGO_SETTINGS_MODULE
-    value: backend.settings
-key: PYTHON_VERSION
-  value: 3.10
+services:
+  - type: web
+    name: presync-backend
+    env: python
+    rootDir: Backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: gunicorn presenca_project.wsgi:application
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: presenca_project.settings
+      - key: PYTHON_VERSION
+        value: 3.10

@@ -24,9 +24,6 @@ SECRET_KEY = env('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['.onrender.com', 'localhost', '127.0.0.1']
-
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -48,10 +45,10 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    "django.middleware.security.SecurityMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",  # CORS middleware
     "django.middleware.common.CommonMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -123,8 +120,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'presenca_project.wsgi.application'
-
-
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -199,16 +194,13 @@ CORS_ALLOW_HEADERS = [
     'origin',
     'user-agent',
     'x-csrftoken',
+    'X-CSRFTOKEN',
     'x-requested-with',
     "X-Evento-ID",  # 👈 libera o header customizado
 ]
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.dev','.onrender.com'] # Permite subdomínios do ngrok para testes remotos
+CSRF_TRUSTED_ORIGINS = ["https://*.ngrok-free.dev"]
 
-# ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.dev'] # Permite subdomínios do ngrok para testes remotos
-
-# Para produção:
-# CORS_ALLOWED_ORIGINS = [
-#     "http://localhost:3000",  # React
-#     "http://localhost:8080",  # Vue.js
-#     "http://127.0.0.1:5500",  # Live Server
-#     "https://seu-frontend.com",
-# ]
+SWAGGER_SETTINGS = {
+    'DEFAULT_API_URL': 'https://cerebric-semicomic-cathy.ngrok-free.dev',
+} # Força o Swagger a usar o URL público do ngrok

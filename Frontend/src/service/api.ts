@@ -16,7 +16,3 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-api.interceptors.request.use((config) => {
-  config.headers.Host = "cerebric-semicomic-cathy.ngrok-free.dev";
-  return config;
-});

@@ -65,7 +65,7 @@ export function NewEvent() {
                 criado_por: Number(user.id),
             };
 
-            const res = await api.post("/eventos/", payload, {
+            const res = await api.post("/api/eventos/", payload, {
                 headers: {
                     Authorization: `Bearer ${access}`,
                     "Content-Type": "application/json",

@@ -22,7 +22,7 @@ export function useBuscarTurmas() {
 
     try {
       setLoading(true);
-      const response = await api.get<Turma[]>("/turmas/");
+      const response = await api.get<Turma[]>("/api/turmas/");
       const data = response.data;
 
       // Normaliza texto (remove acentos, põe em minúsculo)

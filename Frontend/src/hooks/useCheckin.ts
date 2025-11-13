@@ -28,7 +28,7 @@ export function useCheckin() {
   const buscarFrequencia = async (
     eventoId: number | string
   ): Promise<number> => {
-    const response = await api.get(`/frequencias/`, {
+    const response = await api.get(`/api/frequencias/`, {
       params: { evento: eventoId },
     });
 
@@ -78,7 +78,7 @@ export function useCheckin() {
             const { latitude, longitude } = pos.coords;
 
             const response = await api.put(
-              `/frequencias/${frequenciaId}/registrar_presenca/`,
+              `/api/frequencias/${frequenciaId}/registrar_presenca/`,
               JSON.stringify({
                 presente: true,
                 id_evento: eventoId,

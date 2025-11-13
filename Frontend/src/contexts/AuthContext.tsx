@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { api } from "../service/api";
@@ -89,10 +89,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   // === LOGOUT ===
-  const logout = () => {
+  const logout = useCallback(() => {
     setAuth(null);
     navigate("/");
-  };
+  }, [navigate]);
 
   // === VERIFICA ROLE ===
   const hasRole = (roles: Role[] | Role) => {
@@ -103,7 +103,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   // === REFRESH TOKEN ===
-  const refreshToken = async (): Promise<boolean> => {
+  const refreshToken = useCallback(async (): Promise<boolean> => {
     if (!auth?.refresh) return false;
     try {
       const { data } = await api.post("/api/auth/token/refresh/", {
@@ -120,7 +120,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       logout();
       return false;
     }
-  };
+  }, [auth?.refresh, logout]);
 
   // === INTERCEPTOR AXIOS PARA RENOVAÇÃO AUTOMÁTICA ===
   useEffect(() => {
@@ -141,7 +141,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     );
 
     return () => api.interceptors.response.eject(interceptor);
-  }, [auth?.refresh]);
+  }, [auth?.refresh, refreshToken]);
 
   return (
     <AuthContext.Provider

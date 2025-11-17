@@ -198,9 +198,4 @@ CORS_ALLOW_HEADERS = [
     'x-requested-with',
     "X-Evento-ID",  # 👈 libera o header customizado
 ]
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.dev','.onrender.com'] # Permite subdomínios do ngrok para testes remotos
-CSRF_TRUSTED_ORIGINS = ["https://*.ngrok-free.dev"]
-
-SWAGGER_SETTINGS = {
-    'DEFAULT_API_URL': 'https://cerebric-semicomic-cathy.ngrok-free.dev',
-} # Força o Swagger a usar o URL público do ngrok
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.dev','.onrender.com','http://localhost:5173/'] # Permite subdomínios do ngrok para testes remotos

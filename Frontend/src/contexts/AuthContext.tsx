@@ -55,7 +55,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     for (const payload of payloads) {
       try {
-        const { data } = await api.post("/auth/token/", payload);
+        const { data } = await api.post("/api/auth/token/", payload);
         access = data.access;
         refresh = data.refresh;
         if (access && refresh) break;
@@ -70,9 +70,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     // Pega dados do usuário
-    const { data: userData } = await api.get("/auth/profile/", {
+    const { data: userData } = await api.get("/api/auth/profile/", {
       headers: { Authorization: `Bearer ${access}` },
     });
+
+    console.log(userData);
 
     const user: User = {
       id: String(userData.id ?? "0"),
@@ -86,6 +88,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     toast.success(`Seja bem-vindo(a), ${user.name}!`, { autoClose: 5000 });
     navigate("/welcome");
+
+    
   };
 
   // === LOGOUT ===

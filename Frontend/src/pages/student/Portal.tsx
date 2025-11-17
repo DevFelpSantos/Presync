@@ -34,7 +34,7 @@ export function PortalStudent() {
       setLoading(true);
 
       try {
-        const { data } = await api.get<Evento[]>("/eventos/hoje/");
+        const { data } = await api.get<Evento[]>("/api/eventos/hoje/");
         if (Array.isArray(data)) {
           setEventos(data);
 

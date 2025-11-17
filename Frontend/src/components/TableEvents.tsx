@@ -41,7 +41,7 @@ export function TableEvents() {
     const loadingToastId = toast.loading("Carregando eventos...");
 
     try {
-      const { data } = await api.get<ProfessorEvent[]>("/eventos/meus_eventos/");
+      const { data } = await api.get<ProfessorEvent[]>("/api/eventos/meus_eventos/");
       setData(data);
       toast.dismiss(loadingToastId);
       toast.success("Eventos carregados com sucesso!");

@@ -36,7 +36,7 @@ export function useEventFrequencies() {
     try {
       if (!token) throw new Error("Token não encontrado no contexto de autenticação");
 
-      const response = await api.get<Frequencia[]>("/frequencias/por_evento/", {
+      const response = await api.get<Frequencia[]>("/api/frequencias/por_evento/", {
         headers: {
           "X-Evento-ID": String(eventId),
         },

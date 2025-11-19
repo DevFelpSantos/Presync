@@ -20,7 +20,7 @@ type ApiErrorResponse = {
 };
 
 export function PortalStudent() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [eventos, setEventos] = useState<Evento[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -39,14 +39,14 @@ export function PortalStudent() {
           setEventos(data);
 
           if (data.length === 0) {
-          toast("Nenhum evento encontrado.", { icon: <span>📅</span> });
+            toast("Nenhum evento encontrado.", { icon: <span>📅</span> });
 
           } else {
             toast.success("Eventos carregados com sucesso!");
           }
         } else {
           setEventos([]);
-          toast("Nenhum evento encontrado.", { icon: <span>📅</span>  });
+          toast("Nenhum evento encontrado.", { icon: <span>📅</span> });
         }
       } catch (err) {
         const axiosErr = err as AxiosError<ApiErrorResponse>;
@@ -69,8 +69,11 @@ export function PortalStudent() {
 
   return (
     <section className="flex flex-col items-center gap-5">
-      <div className="flex flex-row justify-end w-full">
+      <div className="flex flex-col items-end w-full pr-2">
         <img className="pt-2 pr-2" src={PersonaStudent} alt="Student" />
+        <p className="h5D text-center pt-1 pr-1">
+          {user?.matricula}
+        </p>
       </div>
 
       <div>
@@ -87,9 +90,9 @@ export function PortalStudent() {
             const time = isNaN(dt.getTime())
               ? ""
               : dt.toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                });
+                hour: "2-digit",
+                minute: "2-digit",
+              });
 
             return (
               <Card

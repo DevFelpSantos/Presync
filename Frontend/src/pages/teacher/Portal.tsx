@@ -1,11 +1,16 @@
 import PersonaTeacher from "../../assets/PersonaTeacher.svg";
 import { TableEvents } from "../../components/TableEvents";
+import { useAuth } from "../../contexts/AuthContext";
 
 export function PortalTeacher() {
+    const { user } = useAuth();
     return (
         <section className="flex flex-col items-center gap-5">
-            <div className="flex flex-row justify-end w-full">
-                <img className="pt-2 pr-2" src={PersonaTeacher} alt="Student" />
+            <div className="flex flex-col items-end w-full pr-2">
+                <img className="pt-2" src={PersonaTeacher} alt="Teacher" />
+                <p className="h5D text-center pt-1 pr-1">
+                    {user?.matricula}
+                </p>
             </div>
 
             <div>

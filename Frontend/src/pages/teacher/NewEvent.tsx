@@ -103,8 +103,11 @@ export function NewEvent() {
     return (
 
         <section className="flex flex-col items-center gap-5">
-            <div className="flex flex-row justify-end w-full">
+            <div className="flex flex-col items-end w-full pr-2">
                 <img className="pt-2 pr-2" src={PersonaTeacher} alt="Student" />
+                <p className="h5D text-center pt-1 pr-1">
+                    {user?.matricula}
+                </p>
             </div>
 
             <div>

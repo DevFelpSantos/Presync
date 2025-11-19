@@ -87,9 +87,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setAuth(authData);
 
     toast.success(`Seja bem-vindo(a), ${user.name}!`, { autoClose: 5000 });
-    navigate("/welcome");
 
-    
+    // ================================
+    // 🚀 REDIRECIONAMENTO POR ROLE
+    // ================================
+    switch (user.role) {
+      case "PROFESSOR":
+        navigate("/professor/portal/");
+        break;
+
+      case "ALUNO":
+        navigate("/aluno/portal/");
+        break;
+
+      case "ADMIN":
+        navigate("/welcome/");
+        break;
+
+      default:
+        navigate("/");
+        break;
+    }
+
   };
 
   // === LOGOUT ===

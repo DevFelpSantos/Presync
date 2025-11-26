@@ -11,6 +11,9 @@ export function PortalTeacher() {
                 <p className="h5D text-center pt-1 pr-1">
                     {user?.matricula}
                 </p>
+                <p className="text-center pt-1 pr-1">
+                    {user?.name}
+                </p>
             </div>
 
             <div>

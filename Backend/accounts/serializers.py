@@ -4,6 +4,16 @@ from rest_framework import serializers
 from .models import User, Turma
 from django.contrib.auth.password_validation import validate_password
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework import serializers
+from .models import TwoFactorCode
+
+
+class TwoFactorVerifySerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=10, required=True)
+
+class TwoFactorSendSerializer(serializers.Serializer):
+    # opcional se você quiser permitir envio para um e-mail/matricula
+    pass
 
 class TurmaSerializer(serializers.ModelSerializer):
     class Meta:

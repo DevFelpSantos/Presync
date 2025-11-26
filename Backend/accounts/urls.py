@@ -1,6 +1,6 @@
 # accounts/urls.py
 from django.urls import path
-from .views import RegisterView, MyTokenObtainPairView, ProfileView, UserListView, AllProfileView,UserDeleteView
+from .views import RegisterView, MyTokenObtainPairView, ProfileView, UserListView, AllProfileView,UserDeleteView, SendTwoFactorView, VerifyTwoFactorView
 from rest_framework_simplejwt.views import TokenRefreshView
 
 urlpatterns = [
@@ -11,5 +11,7 @@ urlpatterns = [
     path("all-profile/", AllProfileView.as_view(), name="all_Profile"),
     path("users/", UserListView.as_view(), name="users"),
     path("delete/<int:id>/", UserDeleteView.as_view(), name="user-delete"),
+    path("send-2fa/", SendTwoFactorView.as_view(), name="send-2fa"),
+    path("verify-2fa/", VerifyTwoFactorView.as_view(), name="verify-2fa"),
 
 ]

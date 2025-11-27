@@ -2,7 +2,7 @@
 from rest_framework import generics, permissions, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from .serializers import RegisterSerializer, UserSerializer, MyTokenObtainPairSerializer
+from .serializers import RegisterSerializer, UserSerializer, MyTokenObtainPairSerializer, UserUpdateSerializer
 from .models import User
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework.views import APIView
@@ -51,6 +51,19 @@ class UserDeleteView(generics.DestroyAPIView):
     queryset = User.objects.all()
     permission_classes = [IsAdmin]  # apenas admin pode deletar
     lookup_field = 'id'
+
+class AdminEditUserView(generics.UpdateAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserUpdateSerializer
+    permission_classes = [IsAdmin] 
+    lookup_field = "id"  # busca por ID
+
+    def update(self, request, *args, **kwargs):
+        response = super().update(request, *args, **kwargs)
+        return Response({
+            "detail": "Usuário atualizado com sucesso!",
+            "user": response.data
+        })
 
 
 class SendTwoFactorView(APIView):

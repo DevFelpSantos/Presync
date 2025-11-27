@@ -14,6 +14,11 @@ class TwoFactorVerifySerializer(serializers.Serializer):
 class TwoFactorSendSerializer(serializers.Serializer):
     # opcional se você quiser permitir envio para um e-mail/matricula
     pass
+class UserUpdateSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField(required=False)
+    class Meta:
+        model = User
+        fields = ["matricula","first_name", "last_name","email", "role", "turma"]
 
 class TurmaSerializer(serializers.ModelSerializer):
     class Meta:
@@ -52,16 +57,20 @@ class RegisterSerializer(serializers.ModelSerializer):
 # Custom Token serializer para incluir role + outras claims no token
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
-        # attrs agora contém 'matricula' e 'password'
-        data = super().validate(attrs)
-        data['role'] = self.user.role
-        data['matricula'] = self.user.matricula  # troquei email por matricula
-        refresh = self.get_token(self.user)
-        data = {
-            "refresh": str(refresh),
-            "access": str(refresh.access_token)
-        }
+        try:
+            # attrs agora contém 'matricula' e 'password'
+            data = super().validate(attrs)
+            data['role'] = self.user.role
+            data['matricula'] = self.user.matricula  # troquei email por matricula
+            refresh = self.get_token(self.user)
+            data = {
+                "refresh": str(refresh),
+                "access": str(refresh.access_token)
+            }
+        except Exception:
+            raise serializers.ValidationError({"detail":"Matrícula ou senha incorretos."})
         return data
+    
 
     @classmethod
     def get_token(cls, user):

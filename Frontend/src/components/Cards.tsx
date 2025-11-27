@@ -23,7 +23,7 @@ export function Card({ eventoId, title, teacher, date, time }: CardProps) {
                 onSuccess: () => console.log("Card: check-in successful callback"),
             });
         } finally {
-            // o hook já mostra sucesso/erro, aqui só encerramos o loading
+            
             toast.dismiss(toastId);
         }
     };
@@ -47,7 +47,6 @@ export function Card({ eventoId, title, teacher, date, time }: CardProps) {
             </div>
             <div>
                 <Button onClick={onCheckin} disabled={loading || !!success}>{success ? "Presença registrada" : "Fazer Check-in"}</Button>
-
             </div>
         </div>
     );

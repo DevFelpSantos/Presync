@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { api } from "../service/api";
 import type { User, Role, AuthData } from "../types/auth";
+import axios, { AxiosError } from "axios";
 
 type AuthContextType = {
   user: User | null;
@@ -31,6 +32,59 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   });
 
+  /**
+ * AUTO LOGIN — valida token ao abrir o site
+ */
+  useEffect(() => {
+    const tryRestoreSession = async () => {
+      if (!auth?.access) return;
+
+      try {
+        await api.get("/api/auth/profile/", {
+          headers: { Authorization: `Bearer ${auth.access}` },
+        });
+
+        // Se funcionar → sessão válida
+
+      } catch (error) {
+        const err = error as AxiosError;
+
+        if (err.response?.status === 401 && auth.refresh) {
+          const renewed = await refreshToken();
+          if (!renewed) logout();
+        } else {
+          logout();
+        }
+      }
+    };
+
+    tryRestoreSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // // 2) AUTO REDIRECT — se auth existe, manda pra rota certa
+  // useEffect(() => {
+  //   if (!auth?.user) return;
+
+  //   switch (auth.user.role) {
+  //     case "PROFESSOR":
+  //       navigate("/professor/portal/", { replace: true });
+  //       break;
+
+  //     case "ALUNO":
+  //       navigate("/aluno/portal/", { replace: true });
+  //       break;
+
+  //     case "ADMIN":
+  //       navigate("/welcome/", { replace: true });
+  //       break;
+
+  //     default:
+  //       navigate("/", { replace: true });
+  //       break;
+  //   }
+  // }, [auth, navigate]);
+
   useEffect(() => {
     if (auth) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(auth));
@@ -43,53 +97,60 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // === LOGIN ===
   const login = async (credentials: { matricula: string | number; senha: string }) => {
-    const payloads = [
-      { matricula: credentials.matricula, password: credentials.senha },
-      { matricula: credentials.matricula, senha: credentials.senha },
-      { username: credentials.matricula, password: credentials.senha },
-    ];
+    try {
+      const payload = {
+        matricula: credentials.matricula,
+        password: credentials.senha,   // 🔥 Nome oficial correto
+      };
 
-    let access: string | null = null;
-    let refresh: string | null = null;
-    let lastError: string | null = null;
+      const { data } = await api.post("/api/auth/token/", payload);
 
-    for (const payload of payloads) {
-      try {
-        const { data } = await api.post("/api/auth/token/", payload);
-        access = data.access;
-        refresh = data.refresh;
-        if (access && refresh) break;
-      } catch (err: unknown) {
-        const errorMessage = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail || "Erro desconhecido";
-        lastError = errorMessage;
+      const { access, refresh } = data;
+
+      if (!access || !refresh) {
+        throw new Error("Tokens ausentes na resposta");
       }
+
+      // Busca o perfil
+      const { data: userData } = await api.get("/api/auth/profile/", {
+        headers: { Authorization: `Bearer ${access}` },
+      });
+
+      const user: User = {
+        id: String(userData.id ?? "0"),
+        name: `${userData.first_name ?? ""} ${userData.last_name ?? ""}`.trim() || userData.email,
+        matricula: String(userData.matricula),
+        role: (userData.role?.toUpperCase?.() || "ALUNO") as Role,
+      };
+
+      setAuth({ user, access, refresh });
+
+      toast.success(`Seja bem-vindo(a), ${user.name}!`, { autoClose: 5000 });
+
+      // Redirecionamento por role
+      switch (user.role) {
+        case "PROFESSOR":
+          navigate("/professor/portal/");
+          break;
+        case "ALUNO":
+          navigate("/aluno/portal/");
+          break;
+        case "ADMIN":
+          navigate("/welcome/");
+          break;
+        default:
+          navigate("/");
+          break;
+      }
+
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        throw new Error(err.response?.data?.detail || "Falha na autenticação");
+      }
+
+      throw new Error("Erro desconhecido");
     }
 
-    if (!access || !refresh) {
-      throw new Error(lastError ?? "Falha na autenticação");
-    }
-
-    // Pega dados do usuário
-    const { data: userData } = await api.get("/api/auth/profile/", {
-      headers: { Authorization: `Bearer ${access}` },
-    });
-
-    console.log(userData);
-
-    const user: User = {
-      id: String(userData.id ?? "0"),
-      name: `${userData.first_name ?? ""} ${userData.last_name ?? ""}`.trim() || userData.email || "Usuário",
-      matricula: String(userData.matricula ?? ""),
-      role: (userData.role?.toUpperCase?.() || "ALUNO") as Role,
-    };
-
-    const authData: AuthData = { user, access, refresh };
-    setAuth(authData);
-
-    toast.success(`Seja bem-vindo(a), ${user.name}!`, { autoClose: 5000 });
-    navigate("/welcome");
-
-    
   };
 
   // === LOGOUT ===

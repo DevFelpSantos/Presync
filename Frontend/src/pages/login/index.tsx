@@ -5,16 +5,40 @@ import PersonLogistics from "../../assets/Person_logistics.svg"
 import { Input } from "../../components/Input"
 import { Button } from "../../components/Button"
 import { useAuth } from "../../contexts/AuthContext"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "react-toastify"
+import { useNavigate } from "react-router-dom"
 
 export function Login() {
-  const { login } = useAuth(); // 👈 Importante — pega a função login do contexto
-
+  const { login, user } = useAuth(); // 👈 Importante — pega a função login do contexto
+  const navigate = useNavigate();
   const [matricula, setMatricula] = useState("");
   const [senha, setSenha] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // LoginPage.tsx
+
+  useEffect(() => {
+    // só roda se estiver na tela de login
+    if (window.location.pathname !== "/") return;
+    if (!user) return;
+
+    switch (user.role) {
+      case "PROFESSOR":
+        navigate("/professor/portal/", { replace: true });
+        break;
+      case "ALUNO":
+        navigate("/aluno/portal/", { replace: true });
+        break;
+      case "ADMIN":
+        navigate("/welcome/", { replace: true });
+        break;
+      default:
+        navigate("/", { replace: true });
+    }
+  }, [user, navigate]);
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,7 +83,7 @@ export function Login() {
           <Button type="submit" disabled={loading} >{loading ? "Acessando..." : "Acessar"}</Button>
         </form>
       </div>
-      <div className="flex flex-row wrap justify-between w-screen md:absolute md:bottom-0 pointer-events-none">
+      <div className="md:flex flex-row wrap justify-between w-screen hidden md:absolute md:bottom-0 pointer-events-none">
         <img src={PersonLogin} className="h-56 w-56 md:h-auto md:w-auto" alt="PersonaLogin" />
         <img src={PersonLogistics} className="w-64 md:h-auto md:w-auto" alt="PersonaLogistics" />
       </div>

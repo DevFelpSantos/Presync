@@ -54,7 +54,8 @@ class EventoViewSet(viewsets.ModelViewSet):
         # Usamos a relação reversa `frequencias` (Frequencia.id_evento) para filtrar
         eventos_hoje = Evento.objects.filter(
             data_hora__date=hoje,
-            frequencias__id_user=request.user
+            frequencias__id_user=request.user,
+            frequencias__presente=False
         ).distinct().order_by('data_hora')
 
         serializer = EventoHojeSerializer(eventos_hoje, many=True, context={'request': request})

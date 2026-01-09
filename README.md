@@ -17,7 +17,7 @@ O Presync é um sistema de gerenciamento de presença que utiliza geolocalizaç�
 #### Backend
 - Python 3.x
 - Django REST Framework
-- SQLite (banco de dados)
+- PostgreDB (banco de dados)
 - JWT para autenticação
 
 #### Frontend
